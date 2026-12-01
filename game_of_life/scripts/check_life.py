@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Compara el volcado de tb_life_core contra un modelo de referencia del Juego de la Vida.
 
-Uso: python3 check_life.py life_dump.txt GENS
+Uso: python3 check_life.py life_dump.txt GENS [highlife|conway]
+
+La regla por omision es HighLife (B36/S23), la que usa el hardware; con
+"conway" se revisa contra B3/S23 (el proyecto base).
 
 El testbench escribe 2*(GENS+1) tableros: el patron inicial y GENS generaciones,
 luego un llenado aleatorio y GENS generaciones. Cada tablero es una linea por fila
@@ -9,6 +12,9 @@ luego un llenado aleatorio y GENS generaciones. Cada tablero es una linea por fi
 tablero de cada serie y calcula las siguientes con bordes toroidales.
 """
 import sys
+
+
+BIRTH = {3, 6}
 
 
 def step(grid):
@@ -20,14 +26,17 @@ def step(grid):
             n = sum(grid[(r + dr) % rows][(c + dc) % cols] == '#'
                     for dr in (-1, 0, 1) for dc in (-1, 0, 1) if dr or dc)
             alive = grid[r][c] == '#'
-            line += '#' if n == 3 or (n == 2 and alive) else '.'
+            line += '#' if (not alive and n in BIRTH) or (alive and n in (2, 3)) else '.'
         nxt.append(line)
     return nxt
 
 
 def main():
-    if len(sys.argv) != 3:
+    global BIRTH
+    if len(sys.argv) not in (3, 4):
         sys.exit(__doc__)
+    if len(sys.argv) == 4 and sys.argv[3] == 'conway':
+        BIRTH = {3}
     gens = int(sys.argv[2])
     blocks = [b.split('\n') for b in open(sys.argv[1]).read().strip('\n').split('\n\n')]
     if len(blocks) != 2 * (gens + 1):
