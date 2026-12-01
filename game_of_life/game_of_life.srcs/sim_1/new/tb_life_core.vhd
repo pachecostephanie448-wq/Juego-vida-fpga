@@ -19,8 +19,8 @@ end tb_life_core;
 
 architecture Behavioral of tb_life_core is
 
-    constant COLS : positive := 80;
-    constant ROWS : positive := 60;
+    constant COLS : positive := 160;
+    constant ROWS : positive := 120;
 
     signal clk         : std_logic := '0';
     signal rst         : std_logic := '1';
