@@ -52,9 +52,10 @@ architecture Behavioral of game_of_life_top is
     type speed_table_t is array (0 to 5) of integer range 1 to 60;
     constant FRAMES_PER_GEN : speed_table_t := (60, 30, 15, 6, 3, 1);
 
-    constant COLOR_ALIVE : std_logic_vector(23 downto 0) := x"30E060";
-    constant COLOR_DEAD  : std_logic_vector(23 downto 0) := x"101418";
-    constant COLOR_GRID  : std_logic_vector(23 downto 0) := x"000000";
+    -- Paleta del equipo: ambar sobre azul marino (x"RRGGBB")
+    constant COLOR_ALIVE : std_logic_vector(23 downto 0) := x"FFB000";
+    constant COLOR_DEAD  : std_logic_vector(23 downto 0) := x"0A1A3A";
+    constant COLOR_GRID  : std_logic_vector(23 downto 0) := x"1E3A6E";
 
     -- Relojes y reset
     signal clkfb, clk_pix_mmcm, clk_x5_mmcm : std_logic;
