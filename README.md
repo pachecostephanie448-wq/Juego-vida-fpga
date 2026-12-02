@@ -4,9 +4,11 @@ Juego de la Vida por HDMI (640×480 @ 60 Hz) en la tarjeta **ALINX AX7Z020B** (X
 
 **Integrantes:**
 
-- _Nombre Apellido 1_
-- _Nombre Apellido 2_
-- _Nombre Apellido 3_
+- Stephanie Pacheco Sánchez
+- Alex Jael Tenjhay Ramírez
+- Brenda Daniela Paredes Núñez
+- Valeria González Álvarez
+- Tania Vázquez Rodríguez
 
 **Video (≤ 1 min):** _[pegar aquí el enlace al video]_
 
