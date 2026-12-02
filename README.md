@@ -10,6 +10,8 @@ En este proyecto implementamos el Juego de la Vida con salida HDMI (640×480 a 6
 - Valeria González Álvarez
 - Tania Vázquez Rodríguez
 
+**Video:** [ver en Google Drive](https://drive.google.com/drive/folders/1QSDi0vkq4cCZm0TzUKtPWrrr5nn7VrLJ?usp=drive_link)
+
 **Bitstream:** `game_of_life_top.bit`. Lo entregamos aparte porque el `.gitignore` excluye los `.bit` del repositorio.
 
 | Cambio | Archivo | Commit |
@@ -84,7 +86,15 @@ elsif row_data(to_integer(x1(9 downto 3))  elsif row_data(to_integer(x1(9 downto
 
 **¿Alcanza el blanking vertical?** Sí. El blanking dura 45 líneas × 800 ciclos = 36 000 ciclos, y los comandos se lanzan al inicio del blanking (`frame_tick`, cuando `vcount = 480`). Una generación usa 120 ciclos, el 0.3 % del blanking. El llenado aleatorio usa 19 200 ciclos (24 líneas) y termina en la línea 504, antes de que empiece el siguiente cuadro en la 525.
 
-**Recursos:** el tablero completo se guarda en flip-flops (`signal grid : grid_t`), un registro por celda. Pasamos de 80×60 = 4 800 a 160×120 = 19 200 registros solo para el tablero, cuatro veces más. Contando el resto del diseño, estimamos unos 5 400 registros en la versión base y unos 20 100 en la nueva. La XC7Z020 tiene 106 400 registros y 53 200 LUTs, así que el diseño cabe sin problema.
+**Recursos y temporización:** tomamos estos valores de *Report Utilization* y *Report Timing Summary* de Vivado, después de la implementación. No alcanzamos a compilar la versión base de 80×60 para medirla, pero por el código esperamos unos 5 400 registros, cerca de la cuarta parte, porque el tablero tiene cuatro veces menos celdas.
+
+| Versión | LUTs | Registros | WNS (ns) |
+|---|---|---|---|
+| 160×120 | 17 062 | 20 093 | 19.920 |
+
+La XC7Z020 tiene 53 200 LUTs y 106 400 registros, así que el diseño cabe sin problema. El WNS es positivo y Vivado reporta que se cumplen todas las restricciones de tiempo: con el reloj de píxel de 25 MHz (40 ns), el camino más lento usa unos 20 ns.
+
+**Por qué crecen los registros:** el tablero completo se guarda en flip-flops (`signal grid : grid_t`), un registro por celda. Pasamos de 80×60 = 4 800 a 160×120 = 19 200 registros solo para el tablero, cuatro veces más.
 
 El tablero no se puede guardar en BRAM porque el diseño lee varias filas en el mismo ciclo (`grid(row)`, `grid(row+1)`, `grid(rd_row)`) y `cmd_load` reescribe todo el tablero de una vez. Además, `prev_row`, `first_row`, `rand_row` y `rd_row_data` pasan de 80 a 160 bits. Las LUTs también crecen: hay el doble de celdas por fila en `next_row`, y los multiplexores que eligen una fila de entre 120 son más grandes. Eso alarga los caminos combinacionales, pero con un reloj de píxel de 25 MHz (40 ns por ciclo) hay bastante margen.
 
